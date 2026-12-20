@@ -405,3 +405,22 @@ body{
   .hero-grid{grid-template-columns:1fr !important}
   .hero-copy{max-width:none;padding:22px}
 }
+
+
+/* 420 community chill pro visible badge */
+.community-chill-pro{
+  display:inline-flex;
+  align-items:center;
+  margin:18px 0 0;
+  padding:10px 16px;
+  border:1px solid hsl(var(--site-accent-hue) 88% 72% / .38);
+  border-radius:999px;
+  background:hsl(var(--site-hue) 52% 7% / .58);
+  color:hsl(var(--site-accent-hue) 92% 76%);
+  font:700 11px var(--site-body);
+  letter-spacing:.12em;
+  backdrop-filter:blur(12px);
+}
+@media(max-width:800px){
+  .community-chill-pro{margin-top:14px;padding:9px 14px;font-size:10px}
+}
