@@ -1,0 +1,273 @@
+/*
+ * Site-specific visual identity generated for munchen.
+ * Content and links remain unchanged.
+ */
+:root {
+  --personal-hue: 251;
+  --personal-accent-hue: 336;
+  --personal-surface-hue: 267;
+  --personal-brand: hsl(var(--personal-hue) 61% 30%);
+  --personal-brand-deep: hsl(var(--personal-hue) 71% 22%);
+  --personal-accent: hsl(var(--personal-accent-hue) 74% 60%);
+  --personal-accent-dark: hsl(var(--personal-accent-hue) 58% 34%);
+  --personal-pale: hsl(var(--personal-surface-hue) 48% 96%);
+  --personal-line: hsl(var(--personal-hue) 30% 86%);
+  --personal-ink: hsl(var(--personal-hue) 28% 15%);
+  --personal-muted: hsl(var(--personal-hue) 18% 39%);
+  --personal-radius: 10px;
+  --personal-hero-radius: 0 0 16px 16px;
+  --personal-nav-radius: 10px;
+  --personal-button-radius: 8px;
+  --personal-spacing: 0.9;
+  --personal-tilt: -0.35deg;
+  --green: var(--personal-brand);
+  --accent: var(--personal-accent);
+  --accent-dark: var(--personal-accent-dark);
+  --pale: var(--personal-pale);
+  --line: var(--personal-line);
+  --ink: var(--personal-ink);
+  --muted: var(--personal-muted);
+}
+
+body {
+  background:
+    radial-gradient(circle at 88% 8%, hsl(var(--personal-accent-hue) 80% 82% / .22), transparent 24rem),
+    linear-gradient(180deg, hsl(var(--personal-surface-hue) 52% 98%), #fff 32rem);
+}
+
+.hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 82% 18%, hsl(var(--personal-accent-hue) 78% 70% / .24), transparent 28rem),
+    linear-gradient(128deg, var(--personal-brand-deep), var(--personal-brand) 58%, hsl(var(--personal-hue) 58% 38%));
+  border-radius: var(--personal-hero-radius);
+}
+
+.hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  opacity: .24;
+  background-image:
+    linear-gradient(30deg, transparent 48%, hsl(var(--personal-accent-hue) 90% 84% / .16) 50%, transparent 52%),
+    radial-gradient(circle at 1px 1px, #fff 1px, transparent 1px);
+  background-size: 72px 72px, 22px 22px;
+  mask-image: linear-gradient(to right, #000, transparent 82%);
+}
+
+.hero-grid {
+  position: relative;
+  gap: clamp(34px, 5vw, 72px);
+}
+
+.hero-copy {
+  padding: clamp(10px, 2vw, 24px) 0;
+}
+
+.hero .hero-copy h1 {
+  color: #fff;
+  text-wrap: balance;
+}
+
+.hero .hero-copy h1 em {
+  color: hsl(var(--personal-accent-hue) 92% 78%);
+}
+
+.hero .lead {
+  max-width: 660px;
+  color: hsl(var(--personal-hue) 34% 94%);
+}
+
+.nav {
+  background: hsl(var(--personal-hue) 42% 12% / .64);
+  border: 1px solid hsl(var(--personal-accent-hue) 65% 84% / .18);
+  border-radius: var(--personal-nav-radius);
+  box-shadow: 0 18px 45px hsl(var(--personal-hue) 55% 8% / .22);
+  backdrop-filter: blur(16px);
+}
+
+.nav-links a {
+  position: relative;
+  transition: color .2s ease;
+}
+
+.nav-links a::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: -7px;
+  left: 0;
+  height: 2px;
+  border-radius: 99px;
+  background: var(--personal-accent);
+  transform: scaleX(0);
+  transition: transform .2s ease;
+}
+
+.nav-links a:hover::after {
+  transform: scaleX(1);
+}
+
+.adult-badge {
+  border: 1px solid hsl(var(--personal-accent-hue) 90% 82% / .32);
+  background: hsl(var(--personal-hue) 36% 10% / .46);
+}
+
+.hero-photo {
+  position: relative;
+  border: 1px solid hsl(var(--personal-accent-hue) 74% 80% / .38);
+  border-radius: var(--personal-radius);
+  box-shadow: 0 28px 70px hsl(var(--personal-hue) 55% 8% / .34);
+  transform: rotate(var(--personal-tilt));
+}
+
+.hero-photo::after {
+  content: "";
+  position: absolute;
+  inset: 12px;
+  border: 1px solid hsl(var(--personal-accent-hue) 86% 88% / .26);
+  border-radius: calc(var(--personal-radius) - 8px);
+  pointer-events: none;
+}
+
+.hero-photo img {
+  filter: saturate(.96) contrast(1.03);
+}
+
+.primary-button,
+.outline-button,
+.section-action a {
+  border-radius: var(--personal-button-radius);
+}
+
+.primary-button {
+  background: linear-gradient(135deg, var(--personal-accent), hsl(var(--personal-accent-hue) 82% 44%));
+  box-shadow: 0 14px 32px hsl(var(--personal-accent-hue) 76% 35% / .28);
+}
+
+.channel-card,
+.cards article,
+.review-card,
+.step-card,
+.link-panels > a,
+.information-grid article,
+.long-form,
+.faq-list details {
+  border-radius: var(--personal-radius);
+}
+
+.channel-card {
+  border-color: hsl(var(--personal-hue) 35% 78% / .55);
+  box-shadow: 0 14px 35px hsl(var(--personal-hue) 44% 20% / .08);
+}
+
+.channel-card:hover,
+.cards article:hover,
+.review-card:hover,
+.step-card:hover {
+  border-color: hsl(var(--personal-accent-hue) 62% 55% / .42);
+  box-shadow: 0 22px 48px hsl(var(--personal-hue) 38% 20% / .13);
+}
+
+.channel-logo,
+.proof-icon,
+.step-number {
+  background: var(--personal-pale);
+  color: var(--personal-accent-dark);
+}
+
+.content-section,
+.responsible,
+.steps-home,
+.inner-page {
+  position: relative;
+}
+
+.content-section:nth-of-type(even),
+.steps-home {
+  background:
+    linear-gradient(135deg, hsl(var(--personal-surface-hue) 52% 97%), #fff);
+}
+
+.section-title small,
+.page-hero small,
+.article-page header > small,
+.article-card-copy small {
+  color: var(--personal-accent-dark);
+}
+
+.section-title h2,
+.page-hero h1,
+.article-page h1 {
+  text-wrap: balance;
+}
+
+.responsible,
+.contact-cta {
+  border: 1px solid hsl(var(--personal-hue) 34% 82% / .7);
+  border-radius: var(--personal-radius);
+  background:
+    linear-gradient(135deg, hsl(var(--personal-surface-hue) 52% 96%), #fff);
+  box-shadow: 0 18px 48px hsl(var(--personal-hue) 38% 20% / .09);
+}
+
+.site-footer {
+  background:
+    radial-gradient(circle at 88% 0, hsl(var(--personal-accent-hue) 76% 55% / .18), transparent 30rem),
+    linear-gradient(130deg, var(--personal-brand-deep), var(--personal-brand));
+}
+
+.site-footer .footer-grid strong {
+  color: hsl(var(--personal-accent-hue) 92% 76%);
+}
+
+.language-switcher summary {
+  background: var(--personal-brand);
+  border-radius: var(--personal-nav-radius);
+}
+
+.language-menu {
+  border-radius: var(--personal-nav-radius);
+}
+
+.language-menu a:hover,
+.language-menu a.active {
+  background: var(--personal-pale);
+  color: var(--personal-accent-dark);
+}
+
+.floating-contact-button,
+.contact-bubble {
+  border-radius: calc(var(--personal-button-radius) + 8px);
+}
+
+@media (max-width: 800px) {
+  .hero {
+    border-radius: 0 0 var(--personal-radius) var(--personal-radius);
+  }
+
+  .nav {
+    border-radius: var(--personal-nav-radius);
+  }
+
+  .hero-photo {
+    transform: none;
+  }
+
+  .hero-grid {
+    gap: 26px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav-links a::after,
+  .channel-card,
+  .cards article,
+  .review-card,
+  .step-card {
+    transition: none;
+  }
+}
