@@ -1,4 +1,4 @@
-/* Reference-inspired premium identity: munchen — R-092 */
+/* Reference-inspired premium identity: munchen â€” R-092 */
 :root{
   --site-hue:250;
   --site-accent-hue:294;
@@ -381,4 +381,27 @@ body{
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}
   .cards article:hover,.channel-card:hover,.primary-button:hover{transform:none!important}
+}
+
+/* Confirmed weedshop-berlin.de background image */
+.hero{
+  background:
+    linear-gradient(90deg,hsl(var(--site-hue) 52% 7% / .96),hsl(var(--site-hue) 52% 7% / .72) 58%,hsl(var(--site-hue) 52% 7% / .24)),
+    url('/assets/images/weedshop-berlin-background.png') !important;
+  background-size:cover !important;
+  background-position:center !important;
+  background-repeat:no-repeat !important;
+}
+.hero-grid{grid-template-columns:1fr !important}
+.hero-copy{
+  max-width:820px;
+  padding:clamp(24px,4vw,48px);
+  border-left:3px solid hsl(var(--site-accent-hue) 92% 72%);
+  background:linear-gradient(90deg,hsl(var(--site-hue) 52% 7% / .88),hsl(var(--site-hue) 52% 7% / .24));
+  backdrop-filter:blur(12px);
+}
+.hero-photo{display:none !important}
+@media(max-width:800px){
+  .hero-grid{grid-template-columns:1fr !important}
+  .hero-copy{max-width:none;padding:22px}
 }
