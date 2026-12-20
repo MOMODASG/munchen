@@ -39,9 +39,10 @@ body{
   isolation:isolate;
   overflow:hidden;
   min-height:724px;
-  background:
-    radial-gradient(circle at 77% 25%, hsl(var(--site-accent-hue) 88% 62% / .28), transparent 29rem),
-    linear-gradient(137deg,var(--site-brand),hsl(var(--site-hue) 54% 10%) 70%);
+  background:radial-gradient(circle at 77% 25%, hsl(var(--site-accent-hue) 88% 62% / .28), transparent 29rem),linear-gradient(137deg,var(--site-brand),hsl(var(--site-hue) 54% 10%) 70%);
+  background-size:auto;
+  background-position:initial;
+  background-repeat:no-repeat;
   border-radius:0 0 26px 26px;
 }
 
@@ -209,6 +210,8 @@ body{
   object-fit:cover;
   filter:saturate(1.24) contrast(1.05);
 }
+
+
 
 .channels{
   width:min(1180px,calc(100% - 40px));
