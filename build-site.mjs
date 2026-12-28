@@ -1,3 +1,5 @@
+import { buildLocalDirectory } from './local-directory.mjs';
+
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -59,3 +61,5 @@ for (const imageName of rootImageNames) {
 
 console.log(`Built ${tenant.slug} (${defaultLanguage}) into ${outputDirectory}.`);
 
+const localDirectoryCount = await buildLocalDirectory(projectRoot, outputDirectory, tenant);
+console.log('Local reference directory: ' + localDirectoryCount + ' indexable localities.');

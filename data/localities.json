@@ -1,0 +1,211 @@
+{
+  "domain": "munchen-deweed.online",
+  "country_code": "DE",
+  "site_city": "München",
+  "counts": {
+    "assigned_total": 18,
+    "indexable_candidates": 18,
+    "already_covered": 0,
+    "subdivisions_to_validate": 0
+  },
+  "localities": [
+    {
+      "rank_in_country": 136,
+      "city": "Bogenhausen",
+      "population": 77542,
+      "latitude": 48.15221,
+      "longitude": 11.61585,
+      "geoname_id": 2947022,
+      "distance_km": 3.4,
+      "status": "candidate",
+      "indexable_candidate": true
+    },
+    {
+      "rank_in_country": 178,
+      "city": "Rosenheim",
+      "population": 60167,
+      "latitude": 47.85637,
+      "longitude": 12.12247,
+      "geoname_id": 2844988,
+      "distance_km": 51.3,
+      "status": "candidate",
+      "indexable_candidate": true
+    },
+    {
+      "rank_in_country": 22,
+      "city": "Augsburg",
+      "population": 301105,
+      "latitude": 48.37154,
+      "longitude": 10.89851,
+      "geoname_id": 2954172,
+      "distance_km": 56.5,
+      "status": "candidate",
+      "indexable_candidate": true
+    },
+    {
+      "rank_in_country": 148,
+      "city": "Landshut",
+      "population": 71863,
+      "latitude": 48.52961,
+      "longitude": 12.16179,
+      "geoname_id": 2881485,
+      "distance_km": 61.5,
+      "status": "candidate",
+      "indexable_candidate": true
+    },
+    {
+      "rank_in_country": 73,
+      "city": "Ingolstadt",
+      "population": 120658,
+      "latitude": 48.76508,
+      "longitude": 11.42372,
+      "geoname_id": 2895992,
+      "distance_km": 70.7,
+      "status": "candidate",
+      "indexable_candidate": true
+    },
+    {
+      "rank_in_country": 175,
+      "city": "Kempten (Allgäu)",
+      "population": 61399,
+      "latitude": 47.72674,
+      "longitude": 10.31389,
+      "geoname_id": 2891621,
+      "distance_km": 104.5,
+      "status": "candidate",
+      "indexable_candidate": true
+    },
+    {
+      "rank_in_country": 61,
+      "city": "Regensburg",
+      "population": 151389,
+      "latitude": 49.01513,
+      "longitude": 12.10161,
+      "geoname_id": 2849483,
+      "distance_km": 105.0,
+      "status": "candidate",
+      "indexable_candidate": true
+    },
+    {
+      "rank_in_country": 9,
+      "city": "Nuremberg",
+      "population": 515543,
+      "latitude": 49.45421,
+      "longitude": 11.07752,
+      "geoname_id": 2861650,
+      "distance_km": 150.9,
+      "status": "candidate",
+      "indexable_candidate": true
+    },
+    {
+      "rank_in_country": 146,
+      "city": "Bayreuth",
+      "population": 72940,
+      "latitude": 49.94782,
+      "longitude": 11.57893,
+      "geoname_id": 2951825,
+      "distance_km": 201.3,
+      "status": "candidate",
+      "indexable_candidate": true
+    },
+    {
+      "rank_in_country": 162,
+      "city": "Plauen",
+      "population": 66412,
+      "latitude": 50.4973,
+      "longitude": 12.13782,
+      "geoname_id": 2853292,
+      "distance_km": 265.6,
+      "status": "candidate",
+      "indexable_candidate": true
+    },
+    {
+      "rank_in_country": 99,
+      "city": "Zwickau",
+      "population": 98796,
+      "latitude": 50.72724,
+      "longitude": 12.48839,
+      "geoname_id": 2803560,
+      "distance_km": 295.4,
+      "status": "candidate",
+      "indexable_candidate": true
+    },
+    {
+      "rank_in_country": 92,
+      "city": "Gera",
+      "population": 104659,
+      "latitude": 50.88029,
+      "longitude": 12.08187,
+      "geoname_id": 2921232,
+      "distance_km": 307.2,
+      "status": "candidate",
+      "indexable_candidate": true
+    },
+    {
+      "rank_in_country": 32,
+      "city": "Chemnitz",
+      "population": 247220,
+      "latitude": 50.8357,
+      "longitude": 12.92922,
+      "geoname_id": 2940132,
+      "distance_km": 315.6,
+      "status": "candidate",
+      "indexable_candidate": true
+    },
+    {
+      "rank_in_country": 7,
+      "city": "Dresden",
+      "population": 564904,
+      "latitude": 51.05089,
+      "longitude": 13.73832,
+      "geoname_id": 2935022,
+      "distance_km": 359.5,
+      "status": "candidate",
+      "indexable_candidate": true
+    },
+    {
+      "rank_in_country": 11,
+      "city": "Leipzig",
+      "population": 504971,
+      "latitude": 51.33962,
+      "longitude": 12.37129,
+      "geoname_id": 2879139,
+      "distance_km": 360.6,
+      "status": "candidate",
+      "indexable_candidate": true
+    },
+    {
+      "rank_in_country": 188,
+      "city": "Görlitz",
+      "population": 57751,
+      "latitude": 51.15518,
+      "longitude": 14.98853,
+      "geoname_id": 2918987,
+      "distance_km": 415.8,
+      "status": "candidate",
+      "indexable_candidate": true
+    },
+    {
+      "rank_in_country": 120,
+      "city": "Cottbus",
+      "population": 84754,
+      "latitude": 51.75769,
+      "longitude": 14.32888,
+      "geoname_id": 2939811,
+      "distance_km": 448.1,
+      "status": "candidate",
+      "indexable_candidate": true
+    },
+    {
+      "rank_in_country": 190,
+      "city": "Frankfurt (Oder)",
+      "population": 57107,
+      "latitude": 52.34714,
+      "longitude": 14.55062,
+      "geoname_id": 2925535,
+      "distance_km": 513.6,
+      "status": "candidate",
+      "indexable_candidate": true
+    }
+  ]
+}
