@@ -424,3 +424,412 @@ body{
 @media(max-width:800px){
   .community-chill-pro{margin-top:14px;padding:9px 14px;font-size:10px}
 }
+/* ==========================================================================
+   Responsive layout repair — shared hotfix (2026-12 v1)
+   Loaded last via personalized.css: normalizes the navigation, restores the
+   hero media in the flow and prevents the generated overrides from fighting.
+   ========================================================================== */
+html,
+body {
+  max-width: 100%;
+  overflow-x: clip;
+}
+body {
+  min-width: 0;
+}
+img {
+  max-width: 100%;
+}
+.container,
+.hero-grid,
+.hero-copy,
+.hero-photo,
+.channels,
+.channel-card,
+.review-card,
+.step-card,
+.responsible,
+.contact-cta,
+.site-footer {
+  min-width: 0;
+}
+h1, h2, h3, p, a, summary, strong, em {
+  overflow-wrap: break-word;
+}
+
+/* ---------- Desktop navigation: one clean horizontal row ---------- */
+@media (min-width: 1025px) {
+  .nav {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 16px !important;
+    width: min(1180px, calc(100% - 40px)) !important;
+    max-width: 100% !important;
+    min-height: 78px !important;
+    height: auto !important;
+    margin: 19px auto 0 !important;
+    padding: 12px 18px !important;
+    position: relative !important;
+    z-index: 50 !important;
+    box-sizing: border-box !important;
+  }
+  .nav > .brand {
+    display: flex !important;
+    align-items: center !important;
+    flex: 0 0 auto !important;
+    min-width: 0 !important;
+    max-width: none !important;
+  }
+  .nav > .brand img {
+    display: block !important;
+    width: auto !important;
+    height: 36px !important;
+    max-height: 36px !important;
+    max-width: min(240px, 24vw) !important;
+    object-fit: contain !important;
+  }
+  .nav .nav-links {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: clamp(8px, 1.55vw, 24px) !important;
+    flex: 1 1 auto !important;
+    width: auto !important;
+    max-width: none !important;
+    min-width: 0 !important;
+    height: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    position: static !important;
+    overflow: visible !important;
+    white-space: nowrap !important;
+    list-style: none !important;
+  }
+  .nav .nav-links a {
+    display: inline-flex !important;
+    align-items: center !important;
+    flex: 0 0 auto !important;
+    width: auto !important;
+    padding: 9px 7px !important;
+    font-size: 11px !important;
+    line-height: 1.25 !important;
+    letter-spacing: .035em !important;
+    text-align: center !important;
+    white-space: nowrap !important;
+    transform: none !important;
+  }
+  .nav .nav-links a:hover {
+    transform: none !important;
+  }
+  .nav .adult-badge {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    flex: 0 0 auto !important;
+    padding: 8px 13px !important;
+    line-height: 1.2 !important;
+    white-space: nowrap !important;
+    position: static !important;
+    transform: none !important;
+  }
+  .nav .mobile-menu {
+    display: none !important;
+  }
+}
+
+/* ---------- Hero media: never overlap the text ---------- */
+/* The rule deliberately does not set display: some sites intentionally use the
+   illustration as the hero background and keep this figure hidden (display:none). */
+.hero-grid > .hero-photo {
+  position: relative !important;
+  inset: auto !important;
+  top: auto !important;
+  right: auto !important;
+  bottom: auto !important;
+  left: auto !important;
+  float: none !important;
+  order: 2 !important;
+  align-self: center !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  height: auto !important;
+  min-height: 0 !important;
+  aspect-ratio: 16 / 10 !important;
+  margin: 0 !important;
+  overflow: hidden !important;
+  clip-path: none !important;
+  transform: none !important;
+  border-radius: 24px !important;
+  border: 1px solid rgba(255, 255, 255, .18) !important;
+  background: #0c2f23 !important;
+  box-shadow: 0 22px 55px rgba(4, 28, 17, .34) !important;
+  box-sizing: border-box !important;
+}
+.hero-grid > .hero-photo > img {
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: 100% !important;
+  object-fit: cover !important;
+  object-position: center !important;
+  border-radius: 0 !important;
+  transform: none !important;
+}
+.hero h1 {
+  max-width: 100% !important;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+  letter-spacing: -.03em !important;
+}
+.hero .lead {
+  max-width: 720px;
+  overflow-wrap: anywhere;
+}
+.section-title h2,
+.responsible h2,
+.faq-home h2,
+.contact-cta h2 {
+  max-width: 100% !important;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+/* ---------- Tablet and mobile: readable single-column hero + real menu ---------- */
+@media (max-width: 1024px) {
+  .nav {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 10px !important;
+    width: calc(100% - 24px) !important;
+    max-width: 100% !important;
+    min-height: 62px !important;
+    height: auto !important;
+    margin: 12px auto 0 !important;
+    padding: 10px 12px !important;
+    position: relative !important;
+    z-index: 60 !important;
+    box-sizing: border-box !important;
+  }
+  .nav > .brand {
+    display: flex !important;
+    align-items: center !important;
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    width: auto !important;
+    order: 0 !important;
+  }
+  .nav > .brand img {
+    display: block !important;
+    width: auto !important;
+    height: auto !important;
+    max-height: 36px !important;
+    max-width: min(54vw, 200px) !important;
+    object-fit: contain !important;
+  }
+  .nav .nav-links {
+    display: none !important;
+    visibility: hidden !important;
+  }
+  .nav .adult-badge {
+    display: none !important;
+  }
+  .nav .nav-tools {
+    display: flex !important;
+    align-items: center !important;
+    margin-left: auto !important;
+    min-width: 0 !important;
+  }
+  .nav .mobile-menu {
+    display: block !important;
+    position: relative !important;
+    flex: 0 0 auto !important;
+    order: 0 !important;
+    margin: 0 0 0 auto !important;
+    padding: 0 !important;
+    z-index: 70 !important;
+  }
+  .nav .mobile-menu > summary {
+    display: grid !important;
+    place-items: center !important;
+    width: 42px !important;
+    height: 42px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 1px solid rgba(85, 217, 130, .45) !important;
+    border-radius: 12px !important;
+    background: rgba(7, 45, 30, .38) !important;
+    color: #fff !important;
+    box-shadow: 0 8px 18px rgba(4, 28, 17, .22) !important;
+    cursor: pointer !important;
+    list-style: none !important;
+    box-sizing: border-box !important;
+  }
+  .nav .mobile-menu > summary::-webkit-details-marker {
+    display: none !important;
+  }
+  .nav .mobile-menu > summary svg {
+    width: 21px !important;
+    height: 21px !important;
+    fill: none !important;
+    stroke: currentColor !important;
+    stroke-width: 2 !important;
+    stroke-linecap: round !important;
+  }
+  .nav .mobile-menu:not([open]) > .mobile-menu-links {
+    display: none !important;
+  }
+  .nav .mobile-menu[open] > .mobile-menu-links {
+    display: grid !important;
+    position: absolute !important;
+    top: calc(100% + 10px) !important;
+    right: 0 !important;
+    left: auto !important;
+    bottom: auto !important;
+    width: min(270px, calc(100vw - 32px)) !important;
+    max-width: calc(100vw - 32px) !important;
+    max-height: min(70vh, 420px) !important;
+    overflow-y: auto !important;
+    margin: 0 !important;
+    padding: 8px !important;
+    gap: 4px !important;
+    transform: none !important;
+    z-index: 1000 !important;
+    text-align: left !important;
+    border: 1px solid rgba(128, 190, 135, .5) !important;
+    border-radius: 16px !important;
+    background: #effaf2 !important;
+    box-shadow: 0 18px 42px rgba(8, 56, 29, .2) !important;
+    box-sizing: border-box !important;
+  }
+  .nav .mobile-menu[open] > .mobile-menu-links a {
+    display: block !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 12px 14px !important;
+    border-radius: 10px !important;
+    color: #123d2a !important;
+    font-size: 13px !important;
+    font-weight: 600 !important;
+    line-height: 1.35 !important;
+    white-space: normal !important;
+    box-sizing: border-box !important;
+  }
+  .nav .mobile-menu[open] > .mobile-menu-links a:hover {
+    background: rgba(85, 217, 130, .1) !important;
+    color: #21834a !important;
+  }
+  .nav .mobile-menu[open] > .mobile-menu-links .mobile-menu-brand {
+    padding: 8px 10px 12px !important;
+    margin-bottom: 4px !important;
+    border-bottom: 1px solid rgba(18, 61, 42, .12) !important;
+    border-radius: 0 !important;
+  }
+  .nav .mobile-menu[open] > .mobile-menu-links .mobile-menu-brand img {
+    display: block !important;
+    width: auto !important;
+    height: auto !important;
+    max-height: 30px !important;
+    max-width: 180px !important;
+  }
+
+  .hero {
+    min-height: 0 !important;
+  }
+  .hero-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 30px !important;
+    min-height: 0 !important;
+    padding: 54px 0 48px !important;
+    text-align: left !important;
+  }
+  .hero-copy {
+    order: 1 !important;
+    width: 100% !important;
+    max-width: none !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+  }
+  .hero h1 {
+    max-width: 100% !important;
+    font-size: clamp(36px, 7.2vw, 62px) !important;
+    line-height: 1.03 !important;
+    letter-spacing: -.035em !important;
+  }
+  .hero .lead {
+    max-width: 720px !important;
+    margin: 20px 0 !important;
+    font-size: 17px !important;
+    line-height: 1.65 !important;
+  }
+  .hero-grid > .hero-photo {
+    max-width: 780px !important;
+    justify-self: start !important;
+  }
+  .proof {
+    max-width: 720px !important;
+  }
+  .responsible,
+  .contact-cta,
+  .faq-list,
+  .steps-grid {
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+  }
+}
+
+@media (max-width: 600px) {
+  .hero-grid {
+    gap: 24px !important;
+    padding: 38px 0 38px !important;
+  }
+  .hero h1 {
+    font-size: clamp(32px, 10.6vw, 46px) !important;
+    line-height: 1.06 !important;
+    letter-spacing: -.025em !important;
+  }
+  .hero .lead {
+    font-size: 16px !important;
+    line-height: 1.6 !important;
+  }
+  .hero-grid > .hero-photo {
+    aspect-ratio: 4 / 3 !important;
+    border-radius: 18px !important;
+  }
+  /* Keep the floating information contacts compact so they mask less text. */
+  .contact-bubbles,
+  .floating-contact {
+    right: 12px !important;
+    bottom: 14px !important;
+    gap: 8px !important;
+    z-index: 80 !important;
+  }
+  .contact-bubbles .contact-bubble,
+  .floating-contact .floating-contact-button {
+    width: 46px !important;
+    height: 46px !important;
+    min-width: 46px !important;
+    min-height: 46px !important;
+    padding: 0 !important;
+    box-sizing: border-box !important;
+  }
+}
+
+@media (max-width: 390px) {
+  .hero h1 {
+    font-size: clamp(30px, 10.4vw, 41px) !important;
+  }
+  .community-chill-pro {
+    max-width: 100% !important;
+    white-space: normal !important;
+    line-height: 1.45 !important;
+  }
+}
