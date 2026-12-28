@@ -1,6 +1,35 @@
 (() => {
   'use strict';
 
+  // Central contact policy: one canonical Telegram account, one canonical HTTPS WhatsApp link.
+  const CANONICAL_TELEGRAM = 'https://t.me/smokweedx';
+  const CANONICAL_WHATSAPP = 'https://wa.me/33757753687';
+  const canonicalTelegram = (value) => {
+    try {
+      const url = new URL(String(value || '').trim().replace(/^http:\/\//i, 'https://'));
+      const allowed = ['t.me', 'www.t.me', 'telegram.me', 'www.telegram.me'];
+      if (url.protocol !== 'https:' || !allowed.includes(url.hostname.toLowerCase())) return '';
+      const handle = url.pathname.split('/').filter(Boolean)[0] || '';
+      return /^smokweedx$/i.test(handle) || /^smokwecok$/i.test(handle) ? CANONICAL_TELEGRAM : '';
+    } catch {
+      return '';
+    }
+  };
+  const canonicalWhatsApp = (value) => {
+    try {
+      if (!value) return '';
+      const url = new URL(String(value).trim().replace(/^http:\/\//i, 'https://'));
+      const allowed = ['wa.me', 'www.wa.me', 'api.whatsapp.com', 'www.api.whatsapp.com'];
+      if (url.protocol !== 'https:' || !allowed.includes(url.hostname.toLowerCase())) return '';
+      const digits = decodeURIComponent(url.pathname).replace(/\D/g, '');
+      // 33757753687 is the complete central number; 3357753687 is the legacy truncated value.
+      return ['33757753687', '3357753687'].includes(digits) ? CANONICAL_WHATSAPP : '';
+    } catch {
+      return '';
+    }
+  };
+
+
   const isValidUrl = (value, hosts) => {
     try {
       const url = new URL(value);
@@ -21,12 +50,8 @@
       return response.json();
     })
     .then((settings) => {
-      const telegram = isValidUrl(settings.telegram_url, ['t.me', 'www.t.me', 'telegram.me', 'www.telegram.me'])
-        ? settings.telegram_url
-        : '';
-      const whatsapp = isValidUrl(settings.whatsapp_url, ['wa.me', 'www.wa.me', 'api.whatsapp.com', 'www.api.whatsapp.com'])
-        ? settings.whatsapp_url
-        : '';
+      const telegram = canonicalTelegram(settings.telegram_url);
+      const whatsapp = canonicalWhatsApp(settings.whatsapp_url);
 
       document.querySelectorAll('.telegram-card, .telegram-button, .contact-bubble--telegram').forEach((link) => {
         if (telegram) link.href = telegram;
