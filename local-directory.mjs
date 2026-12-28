@@ -51,7 +51,8 @@ export async function buildLocalDirectory(projectRoot, outputDirectory, tenant) 
   const vars = { site: data.site_city, n: rows.length, cc: data.country_code, far: number.format(Math.round(farthest)) };
   const text = (key) => fill(template[key], vars);
   const esc = (key) => escapeHtml(text(key));
-  const keywords = template.keywords.map((item) => fill(item, vars)).join(', ');
+  const weedCity = 'Weed ' + data.site_city;
+  const keywords = [...template.keywords.map((item) => fill(item, vars)), weedCity, data.site_city + ' Weed', '420 ' + data.site_city + ' Weed'].join(', ');
   const site = escapeHtml(data.site_city);
   const country = escapeHtml(data.country_code);
   const seoTitle = text('title'), seoHeading = text('h1'), seoDescription = text('description'), seoMeta = text('meta');
@@ -63,7 +64,7 @@ export async function buildLocalDirectory(projectRoot, outputDirectory, tenant) 
     '@graph': [
       { '@type': 'Dataset', name: seoHeading, description: seoDescription, url: pageUrl, isAccessibleForFree: true, inLanguage: lang, keywords, spatialCoverage: { '@type': 'Place', name: data.site_city, address: { '@type': 'PostalAddress', addressCountry: data.country_code } }, size: rows.length + ' localities', variableMeasured: ['Population', 'Country rank in source list', 'Approximate straight-line distance from ' + data.site_city] },
       { '@type': 'FAQPage', inLanguage: lang, mainEntity: faqs.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
-      { '@type': 'Organization', name: data.site_city + ' 420 Community', url: origin + '/', sameAs: [TELEGRAM_URL, WHATSAPP_URL], contactPoint: [{ '@type': 'ContactPoint', contactType: 'customer service', url: TELEGRAM_URL, availableLanguage: lang }, { '@type': 'ContactPoint', contactType: 'customer service', url: WHATSAPP_URL, availableLanguage: lang }] },
+      { '@type': 'Organization', name: data.site_city + ' 420 Community', alternateName: weedCity, url: origin + '/', sameAs: [TELEGRAM_URL, WHATSAPP_URL], contactPoint: [{ '@type': 'ContactPoint', contactType: 'customer service', url: TELEGRAM_URL, availableLanguage: lang }, { '@type': 'ContactPoint', contactType: 'customer service', url: WHATSAPP_URL, availableLanguage: lang }] },
     ],
   }).replaceAll('<', '\\u003c');
   const html = `<!doctype html>
@@ -93,7 +94,7 @@ export async function buildLocalDirectory(projectRoot, outputDirectory, tenant) 
     <h1>${esc('h1')}</h1>
     <p class="subtitle">${esc('subtitle')}</p>
     <p class="lead">${esc('description')}</p>
-    <div class="facts"><span>${esc('factsLoc')}</span><span>${site}, ${country}</span><span>${esc('factsUp')}</span></div>
+    <div class="facts"><span>${escapeHtml(weedCity)}</span><span>${esc('factsLoc')}</span><span>${site}, ${country}</span><span>${esc('factsUp')}</span></div>
     <h2>${esc('h2a')}</h2>
     <div class="table-wrap"><table>
       <caption>${esc('caption')}</caption>
