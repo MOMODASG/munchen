@@ -32,6 +32,7 @@ const CONTACT = {
 };
 const TELEGRAM_URL = 'https://t.me/smokweedx';
 const WHATSAPP_URL = 'https://wa.me/33757753687';
+const MAP_LABEL = { en: 'Map of linked localities', fr: 'Carte des localités liées', de: 'Karte der zugeordneten Orte', nl: 'Kaart van gekoppelde plaatsen', pt: 'Mapa das localidades ligadas', es: 'Mapa de localidades vinculadas', ro: 'Harta localităților atribuite', hu: 'A kapcsolt települések térképe', cs: 'Mapa přiřazených lokalit', et: 'Määratud paikade kaart', tr: 'Bağlanan yerleşimlerin haritası' };
 
 // Builds one crawlable, localized reference page per existing site.
 // Tone follows a community guide; all claims remain geographic and source-backed.
@@ -52,6 +53,12 @@ export async function buildLocalDirectory(projectRoot, outputDirectory, tenant) 
   const text = (key) => fill(template[key], vars);
   const esc = (key) => escapeHtml(text(key));
   const weedCity = 'Weed ' + data.site_city;
+  const mapLabel = MAP_LABEL[lang] || MAP_LABEL.en;
+  const mapPoints = rows.map((row) => ({ city: row.city, latitude: row.latitude, longitude: row.longitude, population: row.population, rank: row.rank_in_country, distance_km: row.distance_km }));
+  const mapPointsJson = JSON.stringify(mapPoints).replaceAll('<', '\\u003c');
+  const geojson = JSON.stringify({ type: 'FeatureCollection', name: 'Weed ' + data.site_city + ' — 420 Community locality reference', features: rows.map((row) => ({ type: 'Feature', geometry: { type: 'Point', coordinates: [row.longitude, row.latitude] }, properties: { name: row.city, weed_label: 'Weed ' + row.city, population: row.population, country_rank: row.rank_in_country, distance_from_site_km: row.distance_km, geoname_id: row.geoname_id, assigned_site: data.site_city, assigned_domain: data.domain } })) });
+  const kmlRows = rows.map((row) => `<Placemark><name>${escapeHtml(row.city)}</name><description>${escapeHtml(`${row.city}: ${row.population} residents; country rank ${row.rank_in_country}; approximately ${row.distance_km} km from ${data.site_city}. Weed ${row.city} — 420 Community geographic reference.`)}</description><Point><coordinates>${row.longitude},${row.latitude},0</coordinates></Point></Placemark>`).join('\n');
+  const kml = `<?xml version="1.0" encoding="UTF-8"?>\n<kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>${escapeHtml('Weed ' + data.site_city + ' — 420 Community')}</name><description>${escapeHtml(`${rows.length} localities assigned to ${data.site_city}. Population, country rank and approximate distance. Geographic reference only.`)}</description>\n${kmlRows}\n</Document></kml>\n`;
   const keywords = [...template.keywords.map((item) => fill(item, vars)), weedCity, data.site_city + ' Weed', '420 ' + data.site_city + ' Weed'].join(', ');
   const site = escapeHtml(data.site_city);
   const country = escapeHtml(data.country_code);
@@ -74,6 +81,7 @@ export async function buildLocalDirectory(projectRoot, outputDirectory, tenant) 
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#073d2b">
   <link rel="icon" type="image/svg+xml" href="/assets/images/favicon.svg">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
   <title>${esc('title')}</title>
   <meta name="description" content="${esc('meta')}">
   <meta name="keywords" content="${escapeHtml(keywords)}">
@@ -86,6 +94,9 @@ export async function buildLocalDirectory(projectRoot, outputDirectory, tenant) 
   <style>
     :root{color-scheme:dark;font-family:system-ui,-apple-system,Segoe UI,sans-serif}*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(circle at 8% -5%,#155e46 0,transparent 36%),radial-gradient(circle at 100% 12%,#0f766e 0,transparent 30%),#04291f;color:#f0fdf4;line-height:1.65}header,main,footer{max-width:960px;margin:auto;padding:24px}a{color:#86efac}header a{display:inline-flex;align-items:center;padding:8px 14px;border:1px solid #34d39955;border-radius:999px;background:#ffffff0d;text-decoration:none;font-weight:650}h1{font-size:clamp(2.2rem,6vw,4rem);line-height:1.06;letter-spacing:-.035em;margin:.35em 0;background:linear-gradient(110deg,#f0fdf4 8%,#86efac 55%,#5eead4);-webkit-background-clip:text;background-clip:text;color:transparent}h2{font-size:clamp(1.6rem,4vw,2.3rem);line-height:1.2;margin:2em 0 .5em;letter-spacing:-.02em}h3{font-size:1.08rem;margin:1.4em 0 .3em;color:#bbf7d0}.subtitle{font-size:clamp(1.1rem,2.2vw,1.3rem);color:#d1fae5;max-width:76ch}.lead{font-size:1.03rem;color:#e2f8ee;max-width:78ch}.facts{display:flex;flex-wrap:wrap;gap:12px;margin:24px 0}.facts span{background:#065f46aa;border:1px solid #34d39988;border-radius:999px;padding:8px 14px;font-weight:600}.table-wrap{overflow-x:auto;border:1px solid #27806099;border-radius:18px;background:#063526cc;box-shadow:0 18px 50px #00000030}table{width:100%;border-collapse:collapse;min-width:520px}caption{text-align:left;padding:14px 16px;color:#bbf7d0;font-weight:600}th,td{padding:12px 16px;text-align:left;border-bottom:1px solid #1d5947}thead th{background:#0b4f3b;color:#bbf7d0;font-size:.9rem;letter-spacing:.02em}tbody th{font-weight:650}tbody tr:hover{background:#0c4b39}td:nth-child(2),td:nth-child(3),td:nth-child(4){font-variant-numeric:tabular-nums;white-space:nowrap}.contact-card{margin:44px 0 12px;padding:clamp(22px,4vw,40px);border:1px solid #5eead488;border-radius:26px;background:linear-gradient(135deg,#065f46dd,#0f766edd);box-shadow:0 22px 60px #00000038}.contact-kicker{margin:0 0 8px;text-transform:uppercase;letter-spacing:.14em;font-size:.76rem;font-weight:800;color:#a7f3d0}.cta-title{font-size:clamp(1.7rem,4vw,2.5rem);line-height:1.15;margin:0 0 12px;color:#fff}.contact-card p{max-width:68ch}.cta-row{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}.cta{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:11px 18px;border-radius:999px;background:#f0fdf4;color:#064e3b;text-decoration:none;font-weight:800;border:1px solid #ffffff55;box-shadow:0 8px 24px #00000024;transition:transform .16s ease,box-shadow .16s ease}.cta:hover{transform:translateY(-2px);box-shadow:0 12px 28px #00000038}.cta--telegram{background:#0ea5e9;color:#04222e}.cta--whatsapp{background:#22c55e;color:#032b16}.cta:focus-visible{outline:3px solid #fde047;outline-offset:3px}footer{font-size:.88rem;color:#bbf7d0;border-top:1px solid #27806099;margin-top:36px}@media(max-width:600px){header,main,footer{padding:18px}h1{letter-spacing:-.025em}.cta{flex:1 1 190px}th,td{padding:10px 12px}}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.cta{transition:none}}
   </style>
+  <style>
+    .map-block{margin:28px 0 36px}.map-block h2{margin-bottom:.65em}.loc-map{height:min(58vh,460px);min-height:320px;border-radius:18px;border:1px solid #5eead488;background:#0b3b2e;box-shadow:0 18px 50px #00000030}.leaflet-container{font:inherit}.map-downloads{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}.map-download{display:inline-flex;align-items:center;min-height:42px;padding:9px 14px;border:1px solid #5eead488;border-radius:999px;background:#065f46aa;text-decoration:none;font-weight:700}.map-download:hover{background:#0f766edd}.loc-map .leaflet-popup-content-wrapper,.loc-map .leaflet-popup-tip{color:#0f172a}.loc-map .leaflet-control-attribution{font-size:10px}
+  </style>
   <script type="application/ld+json">${jsonLd}</script>
 </head>
 <body>
@@ -95,6 +106,14 @@ export async function buildLocalDirectory(projectRoot, outputDirectory, tenant) 
     <p class="subtitle">${esc('subtitle')}</p>
     <p class="lead">${esc('description')}</p>
     <div class="facts"><span>${escapeHtml(weedCity)}</span><span>${esc('factsLoc')}</span><span>${site}, ${country}</span><span>${esc('factsUp')}</span></div>
+    <section class="map-block" aria-labelledby="locality-map-title">
+      <h2 id="locality-map-title">${escapeHtml(mapLabel)}</h2>
+      <div id="locality-map" class="loc-map" role="region" aria-label="${escapeHtml(mapLabel)}"></div>
+      <div class="map-downloads">
+        <a class="map-download" href="/localites/villes.kml" download>KML · Google My Maps</a>
+        <a class="map-download" href="/localites/villes.geojson" download>GeoJSON</a>
+      </div>
+    </section>
     <h2>${esc('h2a')}</h2>
     <div class="table-wrap"><table>
       <caption>${esc('caption')}</caption>
@@ -119,12 +138,53 @@ ${bodyRows}
     </section>
   </main>
   <footer><p>${esc('footer')}</p></footer>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script>
+    (() => {
+      const element = document.getElementById('locality-map');
+      const points = ${mapPointsJson};
+      if (!element || !window.L) return;
+      const map = L.map(element, { scrollWheelZoom: false, worldCopyJump: true });
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+      }).addTo(map);
+      const markers = [];
+      const formatter = new Intl.NumberFormat(document.documentElement.lang || 'en');
+      for (const point of points) {
+        if (!Number.isFinite(point.latitude) || !Number.isFinite(point.longitude)) continue;
+        const marker = L.circleMarker([point.latitude, point.longitude], { radius: 7, weight: 2, color: '#064e3b', fillColor: '#22c55e', fillOpacity: 0.92 }).addTo(map);
+        const tip = document.createElement('span');
+        tip.textContent = point.city;
+        marker.bindTooltip(tip, { direction: 'top', offset: [0, -4] });
+        const popup = document.createElement('div');
+        const heading = document.createElement('strong');
+        heading.textContent = point.city;
+        const facts = document.createElement('div');
+        facts.textContent = formatter.format(point.population) + ' · #' + formatter.format(point.rank) + ' · ' + formatter.format(Math.round(point.distance_km)) + ' km';
+        const link = document.createElement('a');
+        link.href = 'https://www.openstreetmap.org/?mlat=' + point.latitude + '&mlon=' + point.longitude + '#map=13/' + point.latitude + '/' + point.longitude;
+        link.target = '_blank';
+        link.rel = 'noopener';
+        link.textContent = 'OpenStreetMap';
+        popup.append(heading, facts, link);
+        marker.bindPopup(popup);
+        markers.push(marker);
+      }
+      if (markers.length) {
+        const group = L.featureGroup(markers).addTo(map);
+        map.fitBounds(group.getBounds().pad(0.08), { maxZoom: 11 });
+      }
+    })();
+  </script>
 </body>
 </html>
 `;
   const destination = path.join(outputDirectory, 'localites', 'index.html');
   await fs.mkdir(path.dirname(destination), { recursive: true });
   await fs.writeFile(destination, html, 'utf8');
+  await fs.writeFile(path.join(outputDirectory, 'localites', 'villes.kml'), kml, 'utf8');
+  await fs.writeFile(path.join(outputDirectory, 'localites', 'villes.geojson'), geojson + '\n', 'utf8');
   // Google Search Console ownership verification file supplied for this account.
   await fs.writeFile(path.join(outputDirectory, 'googlea9c852061de4e803.html'), 'google-site-verification: googlea9c852061de4e803.html\n', 'utf8');
   return rows.length;
