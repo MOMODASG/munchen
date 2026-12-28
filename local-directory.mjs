@@ -124,5 +124,7 @@ ${bodyRows}
   const destination = path.join(outputDirectory, 'localites', 'index.html');
   await fs.mkdir(path.dirname(destination), { recursive: true });
   await fs.writeFile(destination, html, 'utf8');
+  // Google Search Console ownership verification file supplied for this account.
+  await fs.writeFile(path.join(outputDirectory, 'googlea9c852061de4e803.html'), 'google-site-verification: googlea9c852061de4e803.html\n', 'utf8');
   return rows.length;
 }
