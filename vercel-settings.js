@@ -119,18 +119,8 @@
   window.__keezLocalPickerLoaded = true;
 
   const STORAGE_KEY = 'keez_local_city_id_v1';
-  const init = async () => {
+  const init = () => {
     if (!document.body || document.querySelector('[data-keez-loc]')) return;
-    let payload;
-    try {
-      const response = await fetch('/api/localities', { headers: { Accept: 'application/json' } });
-      if (!response.ok) return;
-      payload = await response.json();
-    } catch {
-      return;
-    }
-    const rows = Array.isArray(payload?.localities) ? payload.localities : [];
-    if (!rows.length) return;
 
     const language = String(document.documentElement.lang || navigator.language || 'en').toLowerCase().split('-')[0];
     const text = language === 'fr'
@@ -143,6 +133,7 @@
           denied: 'Accès à votre position refusé. Vous pouvez choisir une ville manuellement.',
           unavailable: 'Votre position est momentanément indisponible. Choisissez une ville manuellement.',
           timeout: 'La recherche de position a expiré. Choisissez une ville manuellement.',
+          loading: 'Chargement des villes…', loadError: 'Les villes ne sont pas disponibles pour le moment.',
         }
       : {
           choose: 'Choose my city', title: 'Choose my city', close: 'Close',
@@ -153,6 +144,7 @@
           denied: 'Location access was denied. You can choose a city manually.',
           unavailable: 'Your location is temporarily unavailable. Choose a city manually.',
           timeout: 'Location lookup timed out. Choose a city manually.',
+          loading: 'Loading cities…', loadError: 'Cities are not available right now.',
         };
     const numberFormat = new Intl.NumberFormat(language, { maximumFractionDigits: 1 });
     const normalize = (value) => String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
@@ -221,6 +213,7 @@
     locate.type = 'button';
     locate.className = 'kloc-locate';
     locate.textContent = text.locate;
+    locate.disabled = true;
     const status = document.createElement('p');
     status.className = 'kloc-status';
     status.setAttribute('aria-live', 'polite');
@@ -239,21 +232,52 @@
     root.append(toggle, panel);
     document.body.appendChild(root);
 
+    let rows = null;
+    let loading = null;
     let chosen = null;
-    try {
-      const stored = window.localStorage.getItem(STORAGE_KEY);
-      if (stored) chosen = rows.find((row) => String(row.geoname_id) === stored) || null;
-    } catch {
-      // Storage may be disabled; manual and device-only geolocation still work.
-    }
+    const loadRows = () => {
+      if (rows) return Promise.resolve(rows);
+      if (!loading) {
+        loading = fetch('/api/localities', { headers: { Accept: 'application/json' } })
+          .then((response) => {
+            if (!response.ok) throw new Error(`Locality request failed (${response.status}).`);
+            return response.json();
+          })
+          .then((payload) => {
+            const received = Array.isArray(payload?.localities) ? payload.localities : [];
+            if (!received.length) throw new Error('No locality available.');
+            rows = received;
+            try {
+              const stored = window.localStorage.getItem(STORAGE_KEY);
+              if (stored) chosen = rows.find((row) => String(row.geoname_id) === stored) || null;
+            } catch {
+              // Storage may be disabled; manual and device-only geolocation still work.
+            }
+            toggle.textContent = chosen ? `${text.chosen} : ${chosen.city}` : text.choose;
+            locate.disabled = false;
+            status.textContent = '';
+            return rows;
+          })
+          .catch(() => {
+            loading = null;
+            locate.disabled = true;
+            status.textContent = text.loadError;
+            renderList();
+            return null;
+          });
+      }
+      return loading;
+    };
+    window.__keezLocalPickerLoaded = true;
     const remember = (row) => {
       chosen = row;
       try { window.localStorage.setItem(STORAGE_KEY, String(row.geoname_id)); } catch { /* optional preference */ }
       toggle.textContent = `${text.chosen} : ${row.city}`;
     };
-    toggle.textContent = chosen ? `${text.chosen} : ${chosen.city}` : text.choose;
+    toggle.textContent = text.choose;
 
-    const render = () => {
+    const renderList = () => {
+      if (!rows) { list.replaceChildren(); return; }
       const term = normalize(search.value);
       const found = term ? rows.filter((row) => normalize(row.city).includes(term)) : rows.slice(0, 12);
       list.replaceChildren();
@@ -286,13 +310,17 @@
       panel.hidden = !open;
       toggle.setAttribute('aria-expanded', String(open));
       if (open) {
-        render();
+        if (rows) renderList();
+        else {
+          status.textContent = text.loading;
+          loadRows().then((loaded) => { if (loaded) renderList(); });
+        }
         search.focus();
       }
     };
     toggle.addEventListener('click', () => setOpen(panel.hidden));
     close.addEventListener('click', () => { setOpen(false); toggle.focus(); });
-    search.addEventListener('input', render);
+    search.addEventListener('input', renderList);
     root.addEventListener('keydown', (event) => {
       if (event.key === 'Escape' && !panel.hidden) { setOpen(false); toggle.focus(); }
     });
@@ -300,30 +328,32 @@
     locate.addEventListener('click', () => {
       if (!navigator.geolocation) { status.textContent = text.unsupported; return; }
       locate.disabled = true;
-      status.textContent = text.locating;
-      navigator.geolocation.getCurrentPosition((position) => {
-        const latitude = position.coords.latitude;
-        const longitude = position.coords.longitude;
-        let best = null;
-        let bestDistance = Infinity;
-        for (const row of rows) {
-          if (!Number.isFinite(row.latitude) || !Number.isFinite(row.longitude)) continue;
-          const distance = haversineKm(latitude, longitude, row.latitude, row.longitude);
-          if (distance < bestDistance) { best = row; bestDistance = distance; }
-        }
-        locate.disabled = false;
-        if (!best) { status.textContent = text.unavailable; return; }
-        remember(best);
-        status.textContent = `${text.nearest} ${best.city} (${numberFormat.format(bestDistance)} km)`;
-        render();
-      }, (error) => {
-        locate.disabled = false;
-        if (error.code === 1) status.textContent = text.denied;
-        else if (error.code === 3) status.textContent = text.timeout;
-        else status.textContent = text.unavailable;
-      }, { enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 });
+      loadRows().then((available) => {
+        if (!available) return;
+        status.textContent = text.locating;
+        navigator.geolocation.getCurrentPosition((position) => {
+          const latitude = position.coords.latitude;
+          const longitude = position.coords.longitude;
+          let best = null;
+          let bestDistance = Infinity;
+          for (const row of rows) {
+            if (!Number.isFinite(row.latitude) || !Number.isFinite(row.longitude)) continue;
+            const distance = haversineKm(latitude, longitude, row.latitude, row.longitude);
+            if (distance < bestDistance) { best = row; bestDistance = distance; }
+          }
+          locate.disabled = false;
+          if (!best) { status.textContent = text.unavailable; return; }
+          remember(best);
+          status.textContent = `${text.nearest} ${best.city} (${numberFormat.format(bestDistance)} km)`;
+          renderList();
+        }, (error) => {
+          locate.disabled = false;
+          if (error.code === 1) status.textContent = text.denied;
+          else if (error.code === 3) status.textContent = text.timeout;
+          else status.textContent = text.unavailable;
+        }, { enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 });
+      });
     });
-    render();
   };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, { once: true });
