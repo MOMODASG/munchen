@@ -34,6 +34,9 @@ const TELEGRAM_URL = 'https://t.me/smokweedx';
 const WHATSAPP_URL = 'https://wa.me/33757753687';
 const MAP_LABEL = { en: 'Map of linked localities', fr: 'Carte des localités liées', de: 'Karte der zugeordneten Orte', nl: 'Kaart van gekoppelde plaatsen', pt: 'Mapa das localidades ligadas', es: 'Mapa de localidades vinculadas', ro: 'Harta localităților atribuite', hu: 'A kapcsolt települések térképe', cs: 'Mapa přiřazených lokalit', et: 'Määratud paikade kaart', tr: 'Bağlanan yerleşimlerin haritası' };
 
+const CITY_INTRO = { en: '{city} is included in the geographic reference of {site} 420 Community.', fr: '{city} figure dans la référence géographique de {site} 420 Community.', de: '{city} gehört zur geografischen Referenz von {site} 420 Community.', nl: '{city} maakt deel uit van de geografische referentie van {site} 420 Community.', pt: '{city} faz parte da referência geográfica de {site} 420 Community.', es: '{city} forma parte de la referencia geográfica de {site} 420 Community.', ro: '{city} face parte din referința geografică {site} 420 Community.', hu: '{city} a {site} 420 Community földrajzi referenciájának része.', cs: '{city} je součástí geografického přehledu {site} 420 Community.', et: '{city} kuulub {site} 420 Community geograafilisse referentsi.', tr: '{city}, {site} 420 Community coğrafi referansının bir parçasıdır.' };
+const slugify = (value) => String(value).replaceAll('ß', 'ss').replaceAll('ı', 'i').replaceAll('ł', 'l').replaceAll('ø', 'o').replaceAll('æ', 'ae').replaceAll('œ', 'oe').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replaceAll('’', "'").replace(/[^A-Za-z0-9]+/g, '-').replace(/^-+|-+$/g, '').toLowerCase() || 'localite';
+
 // Builds one crawlable, localized reference page per existing site.
 // Tone follows a community guide; all claims remain geographic and source-backed.
 export async function buildLocalDirectory(projectRoot, outputDirectory, tenant) {
@@ -41,6 +44,13 @@ export async function buildLocalDirectory(projectRoot, outputDirectory, tenant) 
   if (data.domain !== tenant.domain) throw new Error('Locality dataset does not match this tenant domain.');
   const rows = (Array.isArray(data.localities) ? data.localities : []).filter((row) => row.indexable_candidate === true).sort((a, b) => a.distance_km - b.distance_km || a.city.localeCompare(b.city, 'en'));
   if (!rows.length) throw new Error('No indexable localities for ' + tenant.domain + '.');
+  const usedSlugs = new Set();
+  for (const row of rows) {
+    const base = slugify(row.city);
+    const slug = usedSlugs.has(base) ? `${base}-${row.geoname_id}` : base;
+    usedSlugs.add(slug);
+    row.localitySlug = slug;
+  }
   const lang = Object.hasOwn(TEXTS, tenant.defaultLanguage) ? tenant.defaultLanguage : 'en';
   const template = TEXTS[lang];
   const contact = CONTACT[lang];
@@ -54,7 +64,7 @@ export async function buildLocalDirectory(projectRoot, outputDirectory, tenant) 
   const esc = (key) => escapeHtml(text(key));
   const weedCity = 'Weed ' + data.site_city;
   const mapLabel = MAP_LABEL[lang] || MAP_LABEL.en;
-  const mapPoints = rows.map((row) => ({ city: row.city, latitude: row.latitude, longitude: row.longitude, population: row.population, rank: row.rank_in_country, distance_km: row.distance_km }));
+  const mapPoints = rows.map((row) => ({ city: row.city, slug: row.localitySlug, latitude: row.latitude, longitude: row.longitude, population: row.population, rank: row.rank_in_country, distance_km: row.distance_km }));
   const mapPointsJson = JSON.stringify(mapPoints).replaceAll('<', '\\u003c');
   const geojson = JSON.stringify({ type: 'FeatureCollection', name: 'Weed ' + data.site_city + ' — 420 Community locality reference', features: rows.map((row) => ({ type: 'Feature', geometry: { type: 'Point', coordinates: [row.longitude, row.latitude] }, properties: { name: row.city, weed_label: 'Weed ' + row.city, population: row.population, country_rank: row.rank_in_country, distance_from_site_km: row.distance_km, geoname_id: row.geoname_id, assigned_site: data.site_city, assigned_domain: data.domain } })) });
   const kmlRows = rows.map((row) => `<Placemark><name>${escapeHtml(row.city)}</name><description>${escapeHtml(`${row.city}: ${row.population} residents; country rank ${row.rank_in_country}; approximately ${row.distance_km} km from ${data.site_city}. Weed ${row.city} — 420 Community geographic reference.`)}</description><Point><coordinates>${row.longitude},${row.latitude},0</coordinates></Point></Placemark>`).join('\n');
@@ -64,7 +74,7 @@ export async function buildLocalDirectory(projectRoot, outputDirectory, tenant) 
   const country = escapeHtml(data.country_code);
   const seoTitle = text('title'), seoHeading = text('h1'), seoDescription = text('description'), seoMeta = text('meta');
   const faqs = template.faq.map(([q, a]) => [fill(q, vars), fill(a, vars)]);
-  const bodyRows = rows.map((row) => '<tr><th scope="row">' + escapeHtml(row.city) + '</th><td>' + number.format(row.population) + '</td><td>' + number.format(row.rank_in_country) + '</td><td>' + number.format(Math.round(row.distance_km)) + ' km</td></tr>').join('\n');
+  const bodyRows = rows.map((row) => '<tr id="localite-' + row.localitySlug + '"><th scope="row"><a href="/localites/' + row.localitySlug + '/">' + escapeHtml(row.city) + '</a></th><td>' + number.format(row.population) + '</td><td>' + number.format(row.rank_in_country) + '</td><td>' + number.format(Math.round(row.distance_km)) + ' km</td></tr>').join('\n');
   const faqHtml = faqs.map(([q, a]) => `<section><h3>${escapeHtml(q)}</h3><p>${escapeHtml(a)}</p></section>`).join('\n      ');
   const jsonLd = JSON.stringify({
     '@context': 'https://schema.org',
@@ -82,6 +92,7 @@ export async function buildLocalDirectory(projectRoot, outputDirectory, tenant) 
   <meta name="theme-color" content="#073d2b">
   <link rel="icon" type="image/svg+xml" href="/assets/images/favicon.svg">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+  <link rel="sitemap" type="application/xml" href="${origin}/localites/sitemap.xml">
   <title>${esc('title')}</title>
   <meta name="description" content="${esc('meta')}">
   <meta name="keywords" content="${escapeHtml(keywords)}">
@@ -167,7 +178,12 @@ ${bodyRows}
         link.target = '_blank';
         link.rel = 'noopener';
         link.textContent = 'OpenStreetMap';
-        popup.append(heading, facts, link);
+        const details = document.createElement('a');
+        details.href = '/localites/' + point.slug + '/';
+        details.textContent = 'Weed ' + point.city;
+        const secondLine = document.createElement('div');
+        secondLine.append(details);
+        popup.append(heading, facts, link, secondLine);
         marker.bindPopup(popup);
         markers.push(marker);
       }
@@ -185,6 +201,89 @@ ${bodyRows}
   await fs.writeFile(destination, html, 'utf8');
   await fs.writeFile(path.join(outputDirectory, 'localites', 'villes.kml'), kml, 'utf8');
   await fs.writeFile(path.join(outputDirectory, 'localites', 'villes.geojson'), geojson + '\n', 'utf8');
+  const cityUrls = [];
+  for (const row of rows) {
+    const cityUrl = pageUrl + row.localitySlug + '/';
+    cityUrls.push(cityUrl);
+    const intro = fill(CITY_INTRO[lang] || CITY_INTRO.en, { city: row.city, site: data.site_city });
+    const cityTitle = 'Weed ' + row.city + ' — ' + data.site_city + ' 420 Community';
+    const osmUrl = 'https://www.openstreetmap.org/?mlat=' + row.latitude + '&mlon=' + row.longitude + '#map=13/' + row.latitude + '/' + row.longitude;
+    const cityLd = JSON.stringify({
+      '@context': 'https://schema.org',
+      '@graph': [
+        { '@type': 'Place', name: row.city, alternateName: 'Weed ' + row.city, url: cityUrl, description: intro, geo: { '@type': 'GeoCoordinates', latitude: row.latitude, longitude: row.longitude }, additionalProperty: [{ '@type': 'PropertyValue', name: 'Population', value: row.population }, { '@type': 'PropertyValue', name: 'Country rank', value: row.rank_in_country }, { '@type': 'PropertyValue', name: 'Approximate distance from ' + data.site_city + ' (km)', value: row.distance_km }, { '@type': 'PropertyValue', name: 'GeoNames ID', value: row.geoname_id }] },
+        { '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: data.site_city + ' 420 Community', item: homeUrl }, { '@type': 'ListItem', position: 2, name: text('h2a'), item: pageUrl }, { '@type': 'ListItem', position: 3, name: 'Weed ' + row.city, item: cityUrl }] },
+      ],
+    }).replaceAll('<', '\\u003c');
+    const cityHtml = `<!doctype html>
+<html lang="${lang}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#073d2b">
+  <link rel="icon" type="image/svg+xml" href="/assets/images/favicon.svg">
+  <title>${escapeHtml(cityTitle)}</title>
+  <meta name="description" content="${escapeHtml(intro)}">
+  <meta name="keywords" content="${escapeHtml('Weed ' + row.city + ', ' + row.city + ' Weed, 420 ' + row.city + ', ' + row.city + ' 420 Community')}">
+  <meta name="robots" content="index,follow,max-image-preview:large">
+  <link rel="canonical" href="${cityUrl}">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="${escapeHtml(cityTitle)}">
+  <meta property="og:description" content="${escapeHtml(intro)}">
+  <meta property="og:url" content="${cityUrl}">
+  <script type="application/ld+json">${cityLd}</script>
+  <style>
+    :root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;font:16px/1.65 system-ui,-apple-system,Segoe UI,sans-serif;background:radial-gradient(circle at 85% 5%,#14532d 0,transparent 35%),radial-gradient(circle at 5% 95%,#064e3b 0,transparent 32%),#041f19;color:#e6f4ed}main,footer{width:min(900px,calc(100% - 28px));margin:auto}header{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:22px 0}a{color:#86efac;text-underline-offset:3px}h1{font-size:clamp(2.4rem,8vw,4.6rem);line-height:1.02;letter-spacing:-.04em;background:linear-gradient(100deg,#f0fdf4,#86efac 55%,#fbbf24);-webkit-background-clip:text;color:transparent;margin:68px 0 18px}.subtitle{font-size:1.2rem;color:#bbf7d0;max-width:70ch}.facts{display:flex;gap:10px;flex-wrap:wrap;margin:25px 0}.facts span{border:1px solid #34d39955;background:#064e3b88;border-radius:999px;padding:8px 14px;font-weight:700}.card{margin:28px 0;padding:24px;border:1px solid #5eead455;background:#052e248c;border-radius:22px;box-shadow:0 20px 50px #0003}dl{display:grid;grid-template-columns:minmax(150px,1fr) 2fr;margin:0;gap:0}dt,dd{padding:12px 0;border-bottom:1px solid #34d39933;margin:0}dt{color:#a7f3d0}dd{font-weight:700}.actions{display:flex;flex-wrap:wrap;gap:12px}.cta{display:inline-block;padding:11px 17px;border-radius:999px;background:#15803d;color:#fff;text-decoration:none;font-weight:800}.cta.wa{background:#047857}.note{color:#a7f3d0}footer{padding:24px 0 46px;color:#a7f3d0}@media(max-width:520px){dl{grid-template-columns:1fr}dt{border-bottom:0;padding-bottom:0}dd{padding-top:2px}h1{margin-top:42px}}
+  </style>
+</head>
+<body>
+  <main>
+    <header><a href="${pageUrl}">← ${esc('h2a')}</a><a href="${homeUrl}">${site} 420 Community</a></header>
+    <h1>Weed ${escapeHtml(row.city)}</h1>
+    <p class="subtitle">${escapeHtml(intro)}</p>
+    <div class="facts"><span>Weed ${escapeHtml(row.city)}</span><span>${escapeHtml(data.site_city)}</span><span>${escapeHtml(data.country_code)}</span></div>
+    <section class="card">
+      <dl>
+        <dt>${esc('thPop')}</dt><dd>${number.format(row.population)}</dd>
+        <dt>${esc('thRank')}</dt><dd>${number.format(row.rank_in_country)}</dd>
+        <dt>${esc('thDist')}</dt><dd>${number.format(Math.round(row.distance_km))} km</dd>
+        <dt>Latitude · Longitude</dt><dd>${row.latitude} · ${row.longitude}</dd>
+      </dl>
+      <p><a class="cta" href="${escapeHtml(osmUrl)}" target="_blank" rel="noopener noreferrer">OpenStreetMap</a></p>
+      <p class="note">${esc('sources')}</p>
+    </section>
+    <section class="card">
+      <p>${escapeHtml(contact.kicker)}</p>
+      <h2>${escapeHtml(contact.title)}</h2>
+      <p>${escapeHtml(contact.text)}</p>
+      <div class="actions"><a class="cta" href="${TELEGRAM_URL}" target="_blank" rel="noopener noreferrer">${escapeHtml(contact.telegram)}</a><a class="cta wa" href="${WHATSAPP_URL}" target="_blank" rel="noopener noreferrer">${escapeHtml(contact.whatsapp)}</a></div>
+    </section>
+  </main>
+  <footer><p>${esc('footer')}</p></footer>
+</body>
+</html>
+`;
+    const cityDestination = path.join(outputDirectory, 'localites', row.localitySlug, 'index.html');
+    await fs.mkdir(path.dirname(cityDestination), { recursive: true });
+    await fs.writeFile(cityDestination, cityHtml, 'utf8');
+  }
+  const xmlEntries = cityUrls.map((url) => '<url><loc>' + escapeHtml(url) + '</loc></url>').join('\n');
+  const localitySitemap = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + xmlEntries + '\n</urlset>\n';
+  await fs.writeFile(path.join(outputDirectory, 'localites', 'sitemap.xml'), localitySitemap, 'utf8');
+  const rootSitemapPath = path.join(outputDirectory, 'sitemap.xml');
+  let rootSitemap = await fs.readFile(rootSitemapPath, 'utf8');
+  if (!rootSitemap.includes(cityUrls[0])) {
+    if (!rootSitemap.includes('</urlset>')) throw new Error('Unexpected root sitemap format for ' + tenant.domain);
+    rootSitemap = rootSitemap.replace('</urlset>', xmlEntries + '\n</urlset>');
+    await fs.writeFile(rootSitemapPath, rootSitemap, 'utf8');
+  }
+  const robotsPath = path.join(outputDirectory, 'robots.txt');
+  let robots = await fs.readFile(robotsPath, 'utf8').catch(() => '');
+  const localitySitemapLine = 'Sitemap: ' + pageUrl + 'sitemap.xml';
+  if (!robots.includes(localitySitemapLine)) {
+    robots = robots.trimEnd() + (robots.trim() ? '\n' : '') + localitySitemapLine + '\n';
+    await fs.writeFile(robotsPath, robots, 'utf8');
+  }
   // Google Search Console ownership verification file supplied for this account.
   await fs.writeFile(path.join(outputDirectory, 'googlea9c852061de4e803.html'), 'google-site-verification: googlea9c852061de4e803.html\n', 'utf8');
   return rows.length;
